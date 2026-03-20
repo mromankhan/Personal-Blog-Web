@@ -17,6 +17,7 @@ service cloud.firestore {
     // ─── blogs ───────────────────────────────────────────────────────────
     // Public read. Only admin can create/delete.
     // Authenticated users can update only likes/dislikes.
+    // Anyone (including unauthenticated) can increment the views counter.
     match /blogs/{blogId} {
       allow read: if true;
 
@@ -24,9 +25,16 @@ service cloud.firestore {
 
       allow update: if isAdmin() ||
         (
+          // Authenticated users may toggle likes / dislikes
           isAuthenticated() &&
           request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['likes', 'dislikes'])
+        ) ||
+        (
+          // Anyone may increment views by exactly 1 (view tracking)
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['views']) &&
+          request.resource.data.views == resource.data.views + 1
         );
 
       allow delete: if isAdmin();
@@ -62,6 +70,17 @@ service cloud.firestore {
         request.resource.data.email is string &&
         request.resource.data.message is string &&
         request.resource.data.message.size() <= 2000;
+      allow read, update, delete: if false;
+    }
+
+    // ─── newsletter ──────────────────────────────────────────────────────
+    // Anyone can subscribe (create). No client reads, updates, or deletes.
+    match /newsletter/{docId} {
+      allow create: if
+        request.resource.data.keys().hasAll(['email', 'subscribedAt']) &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 0 &&
+        request.resource.data.email.size() <= 320;
       allow read, update, delete: if false;
     }
 

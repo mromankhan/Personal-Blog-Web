@@ -1,11 +1,50 @@
-"use client"
+"use client";
 import Navbar from '@/components/Navbar';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { Code2, Rocket, Users, Lightbulb } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 
-const AboutContent = () => {
+const timeline = [
+  {
+    icon: Lightbulb,
+    title: "The Spark of Curiosity",
+    year: "Early Days",
+    description:
+      "Roman's coding journey began in high school when he stumbled upon Python. What started as curiosity quickly turned into passion — spending countless hours experimenting with code and building small projects.",
+  },
+  {
+    icon: Code2,
+    title: "Diving Deeper",
+    year: "Skill Building",
+    description:
+      "After mastering the basics, Roman explored data structures, algorithms, and web development. Online courses, bootcamps, and freelance projects helped him build a rock-solid foundation.",
+  },
+  {
+    icon: Rocket,
+    title: "Taking on Challenges",
+    year: "Growth Phase",
+    description:
+      "From contributing to open-source to building his own applications, Roman pushed his limits. Each obstacle became a stepping stone toward becoming the skilled developer he is today.",
+  },
+  {
+    icon: Users,
+    title: "Giving Back",
+    year: "Today",
+    description:
+      "Now Roman is a mentor — writing tutorials, giving talks, and helping new coders find their footing. For him, coding is more than a profession; it's a lifelong journey of learning and sharing.",
+  },
+];
 
+const stats = [
+  { label: "Years of Experience", value: "5+" },
+  { label: "Projects Built", value: "30+" },
+  { label: "Blog Articles", value: "50+" },
+  { label: "Community Members", value: "10K+" },
+];
+
+const AboutContent = () => {
   const [animationData, setAnimationData] = useState(null);
 
   useEffect(() => {
@@ -15,93 +54,106 @@ const AboutContent = () => {
       .catch((err) => console.error("Error loading animation:", err));
   }, []);
 
-
   return (
     <>
       <Navbar />
-      <div>
-        <div className="flex flex-col items-center justify-center py-32 bg-gray-100 dark:bg-[#0a0a0a] ">
-          <div className="w-full max-w-4xl p-8 bg-white dark:bg-gray-800 shadow-lg rounded-lg">
-            <div className="flex flex-col md:flex-row">
-              <div className="w-full md:w-1/3 flex justify-center items-center mb-8 md:mb-0 ">
-                <div className="relative -top-7 w-48 h-48 rounded-full overflow-hidden">
-                  {animationData && (
-                    <Lottie animationData={animationData} loop={true} style={{ width: 200, height: 180 }} />
-                  )}
-                </div>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden py-20 md:py-28">
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/8 rounded-full blur-3xl" />
+        </div>
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center gap-12 max-w-4xl mx-auto">
+            {/* Animation */}
+            <div className="flex-shrink-0">
+              <div className="w-48 h-48 rounded-2xl bg-primary/10 flex items-center justify-center overflow-hidden border border-border">
+                {animationData ? (
+                  <Lottie animationData={animationData} loop style={{ width: 180, height: 180 }} />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-primary/20" />
+                )}
               </div>
-              <div className="w-full md:w-2/3 flex flex-col justify-center ">
-                <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-4">About Me</h1>
-                <p className="text-gray-600 dark:text-gray-50 text-lg mb-4">
-                  Hello! I&apos;m Roman, a passionate software developer and tech enthusiast. I created this blog to share my experiences, tips, and tutorials on various programming languages and technologies. I believe that learning should be a continuous journey, and I&apos;m here to help others on their path to mastering the art of coding.
-                </p>
-                <p className="text-gray-600 dark:text-gray-50 text-lg">
-                  Whether you&apos;re just starting out or looking to sharpen your skills, you&apos;ll find a variety of resources and insights here. Let&apos;s explore the world of programming together!
-                </p>
-              </div>
+            </div>
+
+            {/* Text */}
+            <div>
+              <div className="text-sm font-medium text-primary mb-2">About Me</div>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Hi, I&apos;m <span className="gradient-text">Roman</span> 👋
+              </h1>
+              <p className="text-muted-foreground text-lg leading-relaxed mb-4">
+                A passionate software developer and tech enthusiast. I created this blog to share my experiences,
+                tips, and tutorials on various programming languages and technologies.
+              </p>
+              <p className="text-muted-foreground leading-relaxed">
+                Whether you&apos;re just starting out or looking to sharpen your skills,
+                you&apos;ll find a variety of resources here. Let&apos;s explore the world of programming together!
+              </p>
             </div>
           </div>
         </div>
+      </section>
 
-        <section className="py-16 bg-gray-50 dark:bg-[#0a0a0a] dark:text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">Roman&apos;s Journey as a Coder</h2>
-              <p className="mt-4 text-lg text-gray-600 dark:text-gray-50">
-                From curious beginner to seasoned developer, here&apos;s how Roman navigated the world of programming.
-              </p>
-            </div>
-            <div className="space-y-12">
-              <div className="flex flex-col md:flex-row items-center">
-                <div className="md:w-1/3">
-                </div>
-                <div className="md:w-2/3 md:pl-8 mt-8 md:mt-0">
-                  <h3 className="text-2xl font-bold text-gray-800  dark:text-white">The Spark of Curiosity</h3>
-                  <p className="mt-4 text-gray-600 dark:text-gray-50">
-                    Roman&apos;s coding journey began in high school when he stumbled upon his first programming language—Python. What started as a simple curiosity quickly turned into a passion, as Roman spent countless hours experimenting with code, building small projects, and learning the fundamentals of software development.
-                  </p>
-                </div>
+      {/* Stats */}
+      <section className="py-12 bg-secondary/30 border-y border-border">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+            {stats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <div className="text-3xl font-bold text-foreground">{stat.value}</div>
+                <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <div className="flex flex-col md:flex-row-reverse items-center">
-                <div className="md:w-1/3">
-                </div>
-                <div className="md:w-2/3 md:pr-8 mt-8 md:mt-0">
-                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white">Diving Deeper</h3>
-                  <p className="mt-4 text-gray-600 dark:text-gray-50">
-                    After mastering the basics, Roman&apos;s thirst for knowledge grew. He began exploring more complex topics such as data structures, algorithms, and web development. Enrolling in online courses and attending coding bootcamps, Roman quickly expanded his skill set, taking on freelance projects to apply his knowledge in real-world scenarios.
-                  </p>
-                </div>
-              </div>
+      {/* Timeline */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="text-center mb-14">
+            <div className="text-sm font-medium text-primary mb-2">My Story</div>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Roman&apos;s Journey as a Coder</h2>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
+              From curious beginner to seasoned developer — here&apos;s how it unfolded.
+            </p>
+          </div>
 
-              <div className="flex flex-col md:flex-row items-center">
-                <div className="md:w-1/3">
-                </div>
-                <div className="md:w-2/3 md:pl-8 mt-8 md:mt-0">
-                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white">Taking on Challenges</h3>
-                  <p className="mt-4 text-gray-600 dark:text-gray-50">
-                    With several years of experience under his belt, Roman began tackling more significant challenges. From contributing to open-source projects to developing his own applications, Roman continued to push his limits, always looking for opportunities to learn and grow. His journey wasn’t without its setbacks, but each obstacle was a stepping stone to becoming the skilled developer he is today.
-                  </p>
-                </div>
-              </div>
+          <div className="relative">
+            {/* Vertical line */}
+            <div className="absolute left-6 top-0 bottom-0 w-px bg-border hidden sm:block" />
 
-              <div className="flex flex-col md:flex-row-reverse items-center">
-                <div className="md:w-1/3">
-                </div>
-                <div className="md:w-2/3 md:pr-8 mt-8 md:mt-0">
-                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white">Giving Back</h3>
-                  <p className="mt-4 text-gray-600 dark:text-gray-50">
-                    Today, Roman is not only a proficient coder but also a mentor to others. He regularly contributes to the programming community by writing tutorials, giving talks, and helping new coders find their footing in the world of software development. For Roman, coding is more than just a profession—it’s a lifelong journey of learning and sharing knowledge.
-                  </p>
-                </div>
-              </div>
+            <div className="space-y-8">
+              {timeline.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={index} className="flex gap-6 sm:gap-8 items-start">
+                    {/* Icon */}
+                    <div className="relative flex-shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center z-10 relative">
+                        <Icon className="w-5 h-5 text-primary" />
+                      </div>
+                    </div>
+                    {/* Content */}
+                    <Card className="flex-1 border-border/60 hover:border-primary/30 transition-colors">
+                      <CardContent className="p-5">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-semibold text-foreground text-lg">{item.title}</h3>
+                          <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-full">{item.year}</span>
+                        </div>
+                        <p className="text-muted-foreground text-sm leading-relaxed">{item.description}</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </section>
-
-      </div>
+        </div>
+      </section>
     </>
   );
-}
+};
 
-export default AboutContent
+export default AboutContent;

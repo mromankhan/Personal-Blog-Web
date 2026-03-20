@@ -15,8 +15,17 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Roman's Blog",
-  description: "Roman's Personal Blog App",
+  title: {
+    template: "%s | Roman's Blog",
+    default: "Roman's Blog",
+  },
+  description:
+    "Roman's personal tech blog — in-depth tutorials, coding tips, and honest gadget reviews for developers and tech enthusiasts.",
+  keywords: ["tech blog", "programming", "web development", "Next.js", "React", "tutorials", "coding"],
+  authors: [{ name: "Roman Khan" }],
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://romans-blog.vercel.app"
+  ),
 };
 
 export default function RootLayout({
@@ -29,13 +38,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-         <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
         </ThemeProvider>
       </body>
     </html>

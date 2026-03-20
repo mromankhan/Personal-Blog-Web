@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -13,6 +12,8 @@ import {
 import { ModeToggle } from './Theme-btn';
 import { UseAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
+import { Menu, PenLine, Zap } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const Navbar = () => {
   const router = useRouter();
@@ -33,93 +34,154 @@ const Navbar = () => {
     { href: "/contact", label: "Contact" },
   ];
 
+  const isAdmin = user?.email === ADMIN_EMAIL && user?.uid === ADMIN_ID;
+
   return (
-    <nav className="p-4 bg-background/50 sticky top-0 backdrop-blur border-b z-10">
-      <div className="container mx-auto flex justify-between items-center">
-        <Link href={"/"}>
-          <div className="font-semibold text-2xl">Roman&apos;s Blog</div>
+    <header className="sticky top-0 z-50 w-full glass border-b border-border/50">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+            <Zap className="w-4 h-4 text-primary" />
+          </div>
+          <span className="font-bold text-lg tracking-tight">
+            Roman<span className="text-primary">&apos;s Blog</span>
+          </span>
         </Link>
-        <div className="hidden md:flex space-x-4 items-center">
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1">
           {navLinks.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
-              className={`hover:scale-105 text-[19px] transition-transform duration-300 ${pathname === href ? "font-bold" : "hover:font-semibold"}`}
+              className={cn(
+                "relative px-4 py-2 text-sm font-medium rounded-md transition-colors",
+                pathname === href
+                  ? "text-primary bg-primary/10"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+              )}
             >
               {label}
+              {pathname === href && (
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full" />
+              )}
             </Link>
           ))}
-          {user?.email === ADMIN_EMAIL && user?.uid === ADMIN_ID && (
+          {isAdmin && (
             <Link
               href="/create-blog"
-              className={`hover:scale-105 text-[19px] transition-transform duration-300 ${pathname === "/create-blog" ? "font-bold" : "hover:font-semibold"}`}
+              className={cn(
+                "relative px-4 py-2 text-sm font-medium rounded-md transition-colors",
+                pathname === "/create-blog"
+                  ? "text-primary bg-primary/10"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+              )}
             >
               Create Blog
             </Link>
           )}
-          <div className="flex items-center">
-            {user ? (
-              <Button className="mx-1" variant="outline" onClick={handleLogout}>
-                Logout
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-2">
+          {isAdmin && (
+            <Link href="/create-blog">
+              <Button size="sm" variant="outline" className="gap-1.5">
+                <PenLine className="w-3.5 h-3.5" />
+                Write
               </Button>
-            ) : (
-              <>
-                <Link href={'/login'}><Button className="mx-1" variant="outline">Login</Button></Link>
-                <Link href={'/signup'}><Button className="mx-1 mr-2" variant="outline">Signup</Button></Link>
-              </>
-            )}
-            <ModeToggle />
-          </div>
+            </Link>
+          )}
+          {user ? (
+            <Button size="sm" variant="ghost" onClick={handleLogout} className="text-muted-foreground hover:text-foreground">
+              Logout
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link href="/login">
+                <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground">
+                  Login
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                  Sign Up
+                </Button>
+              </Link>
+            </div>
+          )}
+          <ModeToggle />
         </div>
-        <div className="md:hidden">
+
+        {/* Mobile */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ModeToggle />
           <Sheet>
-            <SheetTrigger>
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path>
-              </svg>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Menu className="h-5 w-5" />
+              </Button>
             </SheetTrigger>
-            <SheetContent>
-              <SheetHeader className="flex items-center">
-                <SheetTitle>
-                  <Link href={'/'} className="font-semibold text-2xl mb-3">Roman&apos;s Blog</Link>
+            <SheetContent side="right" className="w-72">
+              <SheetHeader className="text-left pb-4 border-b border-border">
+                <SheetTitle className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-primary" />
+                  Roman&apos;s Blog
                 </SheetTitle>
-                <SheetDescription>
-                  <div className='flex flex-col items-center gap-6'>
-                    {navLinks.map(({ href, label }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        className={`hover:scale-105 text-[20px] transition-transform duration-300 ${pathname === href ? "font-bold" : "hover:font-semibold"}`}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                    {user?.email === ADMIN_EMAIL && user?.uid === ADMIN_ID && (
-                      <Link
-                        href="/create-blog"
-                        className={`hover:scale-105 text-[20px] transition-transform duration-300 ${pathname === "/create-blog" ? "font-bold" : "hover:font-semibold"}`}>
-                        Create Blog
-                      </Link>
-                    )}
-                    <div className='flex items-center'>
-                      {user ? (
-                        <Button className="mx-1" variant="outline" onClick={handleLogout}>Logout</Button>
-                      ) : (
-                        <>
-                          <Link href={'/login'}><Button className="mx-1" variant="outline">Login</Button></Link>
-                          <Link href={'/signup'}><Button className="mx-1 mr-2" variant="outline">Signup</Button></Link>
-                        </>
-                      )}
-                      <ModeToggle />
-                    </div>
-                  </div>
-                </SheetDescription>
               </SheetHeader>
+              <nav className="flex flex-col gap-1 mt-4">
+                {navLinks.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={cn(
+                      "px-3 py-2.5 text-sm font-medium rounded-md transition-colors",
+                      pathname === href
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                    )}
+                  >
+                    {label}
+                  </Link>
+                ))}
+                {isAdmin && (
+                  <Link
+                    href="/create-blog"
+                    className={cn(
+                      "px-3 py-2.5 text-sm font-medium rounded-md transition-colors",
+                      pathname === "/create-blog"
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                    )}
+                  >
+                    Create Blog
+                  </Link>
+                )}
+                <div className="border-t border-border mt-4 pt-4 flex flex-col gap-2">
+                  {user ? (
+                    <Button variant="outline" onClick={handleLogout} className="w-full">
+                      Logout
+                    </Button>
+                  ) : (
+                    <>
+                      <Link href="/login" className="w-full">
+                        <Button variant="outline" className="w-full">Login</Button>
+                      </Link>
+                      <Link href="/signup" className="w-full">
+                        <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Sign Up</Button>
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </nav>
             </SheetContent>
           </Sheet>
         </div>
+
       </div>
-    </nav>
+    </header>
   );
 };
 
