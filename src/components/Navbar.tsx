@@ -12,25 +12,18 @@ import {
 } from "@/components/ui/sheet";
 import { ModeToggle } from './Theme-btn';
 import { UseAuthStore } from '@/store/useAuthStore';
-import { signOut } from 'firebase/auth';
-import { auth } from '@/firebase/firebaseConfig';
 import { useRouter } from 'next/navigation';
 
 const Navbar = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { user } = UseAuthStore((state) => state);
+  const { user, logout } = UseAuthStore((state) => state);
   const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
   const ADMIN_ID = process.env.NEXT_PUBLIC_ADMIN_ID;
 
   const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      // console.log("Signout successful"); for dev
-      router.push("/");
-    } catch (e) {
-      console.error("Logout error is", e);
-    }
+    await logout();
+    router.push("/");
   };
 
   const navLinks = [

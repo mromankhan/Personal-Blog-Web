@@ -23,11 +23,14 @@ const AuthFoam = ({ signup, func }: PropsTypes) => {
   const [name, setName] = useState("")
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const router = useRouter();
   const { loading } = UseAuthStore((state) => state);
 
 
   const googleSignIn = async () => {
+    if (googleLoading) return;
+    setGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
@@ -48,6 +51,8 @@ const AuthFoam = ({ signup, func }: PropsTypes) => {
     } catch (e) {
       void e;
       // console.error("Google Sign-In Error:", error); for dev
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -99,8 +104,8 @@ const AuthFoam = ({ signup, func }: PropsTypes) => {
           <div className="flex-1 border-t border-gray-300"></div>
         </div>
 
-        <button type='submit' className="w-full flex items-center justify-center gap-2 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300" onClick={googleSignIn} >
-          <FcGoogle size={24} /> Continue with Google
+        <button type='button' disabled={googleLoading} className="w-full flex items-center justify-center gap-2 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300 disabled:opacity-60" onClick={googleSignIn} >
+          {googleLoading ? <Loader2 className="size-5 animate-spin" /> : <FcGoogle size={24} />} Continue with Google
         </button>
         <div className="flex justify-center items-center mt-5">
           <p className="text-gray-700 dark:text-gray-300">{signup ? "Already have an Account?" : "Don't have any Account"} <Link href={signup ? "/login" : "/signup"} className='text-[#2563eb] hover:text-[#2a68ee] dark:text-[#3b82f6] dark:hover:text-[#60a5fa]'>{signup ? "Login" : "Signin"}</Link></p>

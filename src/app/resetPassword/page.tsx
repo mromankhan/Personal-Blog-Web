@@ -35,9 +35,10 @@ const ForgetPassword = () => {
 
 
     const handlePasswordReset = async () => {
+        if (!email.trim()) return;
         try {
-            setEmail("");
-            await sendPasswordResetEmail(auth, email)
+            await sendPasswordResetEmail(auth, email);
+            setEmail(""); // clear only after successful send
             toast.success("Password Reset Email sent! Check your email", {
                 theme: theme
             });
@@ -75,14 +76,14 @@ const ForgetPassword = () => {
                             />
                         </div>
                         <button
-                            type="submit"
+                            type="button"
                             className="w-full bg-blue-600 text-white mb-3 px-4 py-2 rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300"
                             onClick={handlePasswordReset}
                         >
                             Send Link
                         </button>
                         <button
-                            type="submit"
+                            type="button"
                             className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300"
                             onClick={() => { router.push("/login") }}
                         >
