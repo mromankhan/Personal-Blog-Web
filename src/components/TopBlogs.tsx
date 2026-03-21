@@ -4,77 +4,102 @@ import { db } from '@/firebase/firebaseConfig';
 import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from "remark-gfm";
-import { buttonVariants } from './ui/button';
 import Image from 'next/image';
-import { Loader } from 'lucide-react';
+import { Loader2, Heart, ArrowRight, Trophy } from 'lucide-react';
+import { Card, CardContent } from './ui/card';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+
+const medals = ['🥇', '🥈', '🥉'];
 
 const TopBlogsSection = () => {
   const [topBlogs, setTopBlogs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchTopBlogs = async () => {
       try {
         const blogsRef = collection(db, "blogs");
-        const q = query(blogsRef, orderBy("likes", "desc"), limit(3));  // Order by 'likes' field, limit to top 3
+        const q = query(blogsRef, orderBy("likes", "desc"), limit(3));
         const querySnapshot = await getDocs(q);
-        const fetchedBlogs = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        const fetchedBlogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setTopBlogs(fetchedBlogs);
       } catch (error) {
         console.log("Error fetching blogs:", error);
+      } finally {
+        setLoading(false);
       }
     };
-
     fetchTopBlogs();
   }, []);
 
-  const truncateDescription = (description: string, maxLength = 40) => {
-    if (description.length > maxLength) {
-      return description.slice(0, maxLength) + '...';  // Add 3 dots if longer
-    }
-    return description;
-  };
-
-  if (topBlogs.length === 0) {
-    return <div className="flex items-center justify-center h-screen"><Loader className="size-12 animate-spin" /></div>;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-32">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
+  if (topBlogs.length === 0) return null;
+
   return (
-    <section className="py-12 bg-white dark:bg-[#0a0a0a]">
-      <div className="container px-4 mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-800 dark:text-gray-200">Top Blog Posts</h2>
-          <p className="mt-4 text-lg text-gray-500 dark:text-gray-300">Read the blogs with the most likes</p>
+    <section className="py-20 bg-secondary/30">
+      <div className="container mx-auto px-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
+          <div>
+            <div className="flex items-center gap-2 text-primary font-medium text-sm mb-2">
+              <Trophy className="w-4 h-4" />
+              Most Loved
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Top Blog Posts</h2>
+            <p className="text-muted-foreground mt-2">Handpicked by our readers — the most liked articles</p>
+          </div>
+          <Link href="/blog">
+            <Button variant="outline" className="gap-2 shrink-0">
+              View all posts <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
         </div>
-        <div className="flex flex-wrap justify-center">
-          {topBlogs.map(blog => (
-            <div key={blog.id} className="w-full sm:w-1/2 lg:w-1/3 p-4">
-              <div className="p-6 bg-white rounded-lg shadow-lg dark:bg-[#111111] transform transition duration-500 hover:scale-105 text-center">
+
+        {/* Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {topBlogs.map((blog, index) => (
+            <Card key={blog.id} className="group overflow-hidden border-border/60 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+              {/* Image */}
+              <div className="relative overflow-hidden aspect-[16/9]">
                 <Image
                   src={blog.pic}
                   alt={blog.title}
-                  width={500} // Adjust width as needed
-                  height={256} // Adjust height as needed
-                  className="w-full h-64 object-cover rounded-t-xl transition-opacity duration-300 hover:opacity-90"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <h3 className="mt-4 text-xl font-semibold text-gray-800 dark:text-gray-200">{blog.title}</h3>
-                <p className="text-gray-600 dark:text-gray-400"><ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    h1: (props) => <h1 className="text-3xl font-bold my-4" {...props} />,
-                    h2: (props) => <h2 className="text-2xl font-semibold my-3" {...props} />,
-                    h3: (props) => <h3 className="text-xl font-medium my-2" {...props} />,
-                    p: (props) => <p className="text-gray-700 leading-6 my-2" {...props} />,
-                  }}
-                >{truncateDescription(blog.description)}</ReactMarkdown></p>
-                <p className="my-2 text-gray-500 dark:text-gray-300">{blog.likes} Likes</p>
-                <Link href={`/blogPost/${blog.id}`} className={`${buttonVariants({ variant: "outline" })} transition-colors duration-300 hover:bg-gray-300 dark:hover:bg-gray-700`}>Read More</Link>
+                <div className="absolute top-3 left-3">
+                  <span className="text-xl" title={`Rank #${index + 1}`}>{medals[index]}</span>
+                </div>
+                <div className="absolute top-3 right-3">
+                  <Badge className="bg-background/90 text-foreground border-0 gap-1 backdrop-blur-sm">
+                    <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+                    {blog.likes ?? 0}
+                  </Badge>
+                </div>
               </div>
-            </div>
+
+              <CardContent className="p-5">
+                <h3 className="font-semibold text-foreground text-lg leading-snug mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                  {blog.title}
+                </h3>
+                <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
+                  {blog.description?.replace(/[#*`_~>]/g, '').slice(0, 100)}...
+                </p>
+                <Link href={`/blogPost/${blog.id}`}>
+                  <Button variant="ghost" size="sm" className="gap-1.5 -ml-2 text-primary hover:text-primary hover:bg-primary/10 p-2">
+                    Read article <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { db } from "@/firebase/firebaseConfig";
-import { addDoc, collection, doc, getDocs, orderBy, query, Timestamp } from "firebase/firestore";
+import { addDoc, collection, doc, getDocs, orderBy, query, serverTimestamp, Timestamp } from "firebase/firestore";
 import { UseAuthStore } from "@/store/useAuthStore";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -38,7 +38,7 @@ const CommentsSec = ({ blogId, closeFunc }: PropsType) => {
             await addDoc(commentsRef, {
                 authorName: user.displayName || "Anonymous",
                 commentText: commentText,
-                timestamp: new Date()
+                timestamp: serverTimestamp()
             })
             // console.log("Comment added sucessfully"); for dev
 

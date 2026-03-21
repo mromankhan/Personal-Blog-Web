@@ -1,18 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-      domains: ["res.cloudinary.com"],
-        // remotePatterns: [
-        //   {
-        //     protocol: "https",
-        //     hostname: "firebasestorage.googleapis.com",
-        //   },
-        // ],
-      },
-      
-    typescript: {
-        ignoreBuildErrors: true,
-    }
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "res.cloudinary.com",
+            },
+            {
+                protocol: "https",
+                hostname: "lh3.googleusercontent.com", // Google profile pics
+            },
+        ],
+    },
 };
 
 export default nextConfig;

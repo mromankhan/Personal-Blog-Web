@@ -1,102 +1,160 @@
 "use client";
 import Navbar from '@/components/Navbar';
 import { db } from '@/firebase/firebaseConfig';
-import { useThemeStore } from '@/store/useThemeStore';
-import { addDoc, collection } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useState } from 'react';
+import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Mail, User, MessageSquare, Send, Github, Twitter, Linkedin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent } from '@/components/ui/card';
+
+const socials = [
+  { icon: Github, label: "GitHub", handle: "@mromankhan" },
+  { icon: Twitter, label: "Twitter", handle: "@mromankhan" },
+  { icon: Linkedin, label: "LinkedIn", handle: "Muhammad Roman" },
+];
 
 const ContactContent = () => {
-  
-  const { theme, detectTheme } = useThemeStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    detectTheme();
-  }, [])
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const msgData = {
-      name,
-      email,
-      message,
-      createdAt: new Date()
-    };
-
+    e.preventDefault();
+    setLoading(true);
     try {
-      const msgRef = collection(db, "messages");
-      await addDoc(msgRef, msgData);
-      setName("");
-      setEmail("");
-      setMessage("")
-      toast.success("Blog Updated Successfully!", { theme });
-
+      await addDoc(collection(db, "messages"), {
+        name, email, message,
+        createdAt: serverTimestamp(),
+      });
+      setName(""); setEmail(""); setMessage("");
+      toast.success("Message sent! I'll get back to you soon.");
     } catch (e) {
       void e;
-      // console.log("message Sending error:", e); for dev
-      // alert("Failed to Send Message. Please Try Again.");
-      toast.error("Message Send Failed Please try again Later...", {
-        theme: theme, // Dynamically set toast theme
-      });
+      toast.error("Failed to send. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-  }
+  };
 
   return (
     <>
       <Navbar />
-      <ToastContainer position='top-center' theme={theme} />
-      <div className="min-h-screen bg-gray-100 dark:bg-[#0a0a0a] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8 relative -top-10">
-          <div>
-            <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
-              Contact Us
-            </h2>
-            <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-              We&apos;d love to hear from you!
-            </p>
-          </div>
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            <div className="rounded-md shadow-sm -space-y-px">
-              <div>
-                <label htmlFor="name" className="sr-only">Name</label>
-                <input id="name" name="name" type="text" required
-                  value={name} onChange={(e) => { setName(e.target.value) }}
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:focus:ring-blue-400 dark:focus:border-blue-400 focus:z-10 sm:text-sm"
-                  placeholder="Your Name" />
+      <ToastContainer position="top-center" theme="colored" />
+
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute top-0 left-1/3 w-96 h-96 bg-primary/8 rounded-full blur-3xl" />
+        </div>
+
+        <div className="container mx-auto px-4 py-16 md:py-24">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+
+            {/* Left — Info */}
+            <div>
+              <div className="text-sm font-medium text-primary mb-2">Get in Touch</div>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Let&apos;s <span className="gradient-text">talk</span>
+              </h1>
+              <p className="text-muted-foreground text-lg leading-relaxed mb-8">
+                Have a question, collaboration idea, or just want to say hi?
+                I&apos;d love to hear from you. Drop a message and I&apos;ll get back within 24 hours.
+              </p>
+
+              {/* Contact info */}
+              <div className="space-y-4 mb-10">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Mail className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Email</p>
+                    <p className="text-sm font-medium text-foreground">mromankhan005@gmail.com</p>
+                  </div>
+                </div>
               </div>
+
+              {/* Socials */}
               <div>
-                <label htmlFor="email" className="sr-only">Email address</label>
-                <input id="email" name="email" type="email" autoComplete="email" required
-                  value={email} onChange={(e) => { setEmail(e.target.value) }}
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:focus:ring-blue-400 dark:focus:border-blue-400 focus:z-10 sm:text-sm"
-                  placeholder="Email address" />
-              </div>
-              <div>
-                <label htmlFor="message" className="sr-only">Message</label>
-                <textarea id="message" name="message" rows={4} required
-                  value={message} onChange={(e) => { setMessage(e.target.value) }}
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:focus:ring-blue-400 dark:focus:border-blue-400 focus:z-10 sm:text-sm"
-                  placeholder="Your Message"></textarea>
+                <p className="text-sm font-medium text-foreground mb-3">Find me on</p>
+                <div className="flex gap-3">
+                  {socials.map(({ icon: Icon, label }) => (
+                    <div
+                      key={label}
+                      className="w-10 h-10 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 flex items-center justify-center cursor-pointer transition-colors group"
+                      title={label}
+                    >
+                      <Icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div>
-              <button type="submit"
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900">
-                Send Message
-              </button>
-              <ToastContainer position='top-center' theme={theme} />
-            </div>
-          </form>
+            {/* Right — Form */}
+            <Card className="border-border/60 shadow-sm">
+              <CardContent className="p-6 md:p-8">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name">Your Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        id="name" type="text" placeholder="Muhammad Roman"
+                        value={name} onChange={(e) => setName(e.target.value)}
+                        className="pl-10" required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        id="email" type="email" placeholder="you@example.com"
+                        value={email} onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10" required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="message">Message</Label>
+                    <div className="relative">
+                      <MessageSquare className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                      <Textarea
+                        id="message" placeholder="What's on your mind?"
+                        value={message} onChange={(e) => setMessage(e.target.value)}
+                        className="pl-10 min-h-[140px] resize-none" required
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit" disabled={loading}
+                    className="w-full h-11 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                  >
+                    {loading ? (
+                      <><span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" /> Sending...</>
+                    ) : (
+                      <><Send className="w-4 h-4" /> Send Message</>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+          </div>
         </div>
       </div>
     </>
   );
 };
 
-export default ContactContent
+export default ContactContent;

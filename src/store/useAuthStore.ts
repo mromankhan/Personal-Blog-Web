@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { auth, db } from "@/firebase/firebaseConfig";
-import { 
-    onAuthStateChanged, 
-    signInWithEmailAndPassword, 
-    signOut, 
-    setPersistence, 
-    browserLocalPersistence, 
-    User 
+import {
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut,
+    User
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { create } from "zustand";
@@ -38,15 +36,12 @@ export const UseAuthStore = create<UseAuthStoreType>((set) => ({
     user: null,
     userData: null,
     isAuthenticated: false,
-    loading: false,
+    loading: true, // true until onAuthStateChanged fires for the first time
 
     // Login function
     login: async (email, password, onSuccess) => {
         set({ loading: true });
         try {
-            // Set persistence before login
-            await setPersistence(auth, browserLocalPersistence);
-
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
@@ -57,10 +52,18 @@ export const UseAuthStore = create<UseAuthStoreType>((set) => ({
             await UseAuthStore.getState().fetchUserData(user.uid);
 
             if (onSuccess) onSuccess();
-        } catch (e) {
-            void e;
-            // console.log(e); for dev
-            toast.error("Invalid Email or Password", {theme: "colored"});
+        } catch (e: any) {
+            const code: string = e?.code ?? "";
+            const messages: Record<string, string> = {
+                "auth/invalid-credential":     "Invalid email or password.",
+                "auth/user-not-found":         "No account found with this email.",
+                "auth/wrong-password":         "Incorrect password.",
+                "auth/invalid-email":          "Invalid email address.",
+                "auth/user-disabled":          "This account has been disabled.",
+                "auth/too-many-requests":      "Too many attempts. Try again later.",
+                "auth/network-request-failed": "Network error. Check your connection.",
+            };
+            toast.error(messages[code] ?? "Login failed. Please try again.", { theme: "colored" });
         } finally {
             set({ loading: false });
         }

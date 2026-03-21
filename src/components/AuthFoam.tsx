@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { auth, db } from '@/firebase/firebaseConfig';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
@@ -7,105 +7,177 @@ import { doc, setDoc } from 'firebase/firestore';
 import { FcGoogle } from "react-icons/fc";
 import { useRouter } from "next/navigation";
 import { UseAuthStore } from '@/store/useAuthStore';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Mail, Lock, User, Zap } from 'lucide-react';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Separator } from './ui/separator';
+import { cn } from '@/lib/utils';
 
 type PropsTypes = {
-  signup?: boolean,
-  func: (email: string, password: string, userName: string) => void,
-}
-
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault()
-}
+  signup?: boolean;
+  func: (email: string, password: string, userName: string) => void;
+};
 
 const AuthFoam = ({ signup, func }: PropsTypes) => {
-
-  const [name, setName] = useState("")
+  const [name, setName] = useState("");
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const router = useRouter();
   const { loading } = UseAuthStore((state) => state);
 
-
   const googleSignIn = async () => {
+    if (googleLoading) return;
+    setGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      // User data
       const user = result.user;
-
-      // Save user in Firestore
-      const userRef = doc(db, "users", user.uid);
-      await setDoc(userRef, {
+      await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: user.displayName,
         email: user.email,
         profilePic: user.photoURL,
       }, { merge: true });
-      // console.log("User signed in with Google:", user); for dev
       router.push("/");
-
     } catch (e) {
       void e;
-      // console.error("Google Sign-In Error:", error); for dev
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
-
   return (
-    <div className="flex justify-center items-center h-screen bg-gray-100 dark:bg-[#0a0a0a] p-5">
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center text-gray-900 dark:text-gray-100">{signup ? "Sign Up" : "Login"}</h2>
-        <div className={signup ? "visible mb-4" : "hidden"}>
-          <label htmlFor="text" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name:</label>
-          <input
-            type="text"
-            id="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      {/* Background blobs */}
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/8 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/8 rounded-full blur-3xl" />
+      </div>
 
-          />
-        </div>
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email:</label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
-            required
-          />
-        </div>
-        <div className="mb-6">
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password:</label>
-          <input
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
-            required
-          />
-          <Link href="/resetPassword" className='text-[#2563eb] hover:text-[#2a68ee] dark:text-[#3b82f6] dark:hover:text-[#60a5fa]'><p className='mt-2'>{!signup ? "Forget Password" : ""}</p></Link>
-        </div>
-        <button type='submit' disabled={loading} className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300" onClick={() => { func(email, password, name) }} >
-          {loading ? <span className='flex justify-center items-center'><Loader2 className="size-6 animate-spin" /></span> : signup ? "Signin" : "Login"}
-        </button>
-        <div className="flex items-center my-4">
-          <div className="flex-1 border-t border-gray-300"></div>
-          <span className="px-3 text-gray-500 text-sm">or</span>
-          <div className="flex-1 border-t border-gray-300"></div>
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 mb-3">
+            <Zap className="w-5 h-5 text-primary" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">
+            {signup ? "Create an account" : "Welcome back"}
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            {signup ? "Start your journey with Roman's Blog" : "Sign in to your account"}
+          </p>
         </div>
 
-        <button type='submit' className="w-full flex items-center justify-center gap-2 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition duration-300" onClick={googleSignIn} >
-          <FcGoogle size={24} /> Continue with Google
-        </button>
-        <div className="flex justify-center items-center mt-5">
-          <p className="text-gray-700 dark:text-gray-300">{signup ? "Already have an Account?" : "Don't have any Account"} <Link href={signup ? "/login" : "/signup"} className='text-[#2563eb] hover:text-[#2a68ee] dark:text-[#3b82f6] dark:hover:text-[#60a5fa]'>{signup ? "Login" : "Signin"}</Link></p>
+        {/* Card */}
+        <div className="bg-card border border-border rounded-2xl shadow-sm p-8">
+          {/* Google */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-3 h-11 font-medium"
+            onClick={googleSignIn}
+            disabled={googleLoading}
+          >
+            {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FcGoogle size={20} />}
+            Continue with Google
+          </Button>
+
+          <div className="flex items-center gap-3 my-6">
+            <Separator className="flex-1" />
+            <span className="text-xs text-muted-foreground uppercase tracking-wider">or</span>
+            <Separator className="flex-1" />
+          </div>
+
+          {/* Form */}
+          <form
+            onSubmit={(e) => { e.preventDefault(); func(email, password, name); }}
+            className="space-y-4"
+          >
+            {signup && (
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Full Name</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="Muhammad Roman"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="pl-10"
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {!signup && (
+                  <Link href="/resetPassword" className="text-xs text-primary hover:underline">
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className={cn(
+                "w-full h-11 font-medium mt-2",
+                "bg-primary hover:bg-primary/90 text-primary-foreground"
+              )}
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : signup ? "Create Account" : "Sign In"}
+            </Button>
+          </form>
         </div>
-      </form>
+
+        {/* Footer */}
+        <p className="text-center text-sm text-muted-foreground mt-6">
+          {signup ? "Already have an account? " : "Don't have an account? "}
+          <Link
+            href={signup ? "/login" : "/signup"}
+            className="text-primary font-medium hover:underline"
+          >
+            {signup ? "Sign in" : "Sign up"}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };

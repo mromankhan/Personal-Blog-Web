@@ -10,9 +10,9 @@ const Signup = () => {
 
   const router = useRouter();
 
-  async function saveUserInFirestore(email: string, uid: string) {
+  async function saveUserInFirestore(email: string, uid: string, name: string) {
     try {
-      const user = { email, uid };
+      const user = { email, uid, name };
       const docRef = doc(db, "users", uid);
       await setDoc(docRef, user);
       // console.log("User successfully saved in Firestore"); for dev
@@ -32,7 +32,7 @@ const Signup = () => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const userData = userCredential.user;
       await updateProfile(userData, { displayName: userName })
-      await saveUserInFirestore(email, userData.uid);
+      await saveUserInFirestore(email, userData.uid, userName);
       // console.log(userData, "user created sucessfull");
 
     } catch (e) {
