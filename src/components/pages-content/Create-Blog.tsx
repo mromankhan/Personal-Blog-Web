@@ -143,6 +143,10 @@ const CreateBlogContent = () => {
       toast.error("Title and description are required.");
       return;
     }
+    if (!pic && !existingPic) {
+      toast.error("Please upload a cover image.");
+      return;
+    }
     setLoading(true);
     try {
       const imageUrl = pic ? await uploadToCloudinary(pic) : existingPic;

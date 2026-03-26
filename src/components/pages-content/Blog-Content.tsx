@@ -299,12 +299,18 @@ const BlogContent = () => {
                   >
                     {/* Image */}
                     <div className="relative overflow-hidden aspect-[16/9]">
-                      <Image
-                        src={blog.pic}
-                        alt={blog.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      {blog.pic ? (
+                        <Image
+                          src={blog.pic}
+                          alt={blog.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                          <span className="text-4xl opacity-30">📝</span>
+                        </div>
+                      )}
                       {isAdmin && (
                         <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
                           <DropdownMenu>

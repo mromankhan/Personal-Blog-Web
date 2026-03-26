@@ -205,13 +205,19 @@ export default async function BlogDetailPage(
 
         {/* Hero Image */}
         <div className="relative aspect-[16/9] rounded-2xl overflow-hidden mb-10 border border-border">
-          <Image
-            src={blog.pic}
-            alt={blog.title}
-            fill
-            className="object-cover"
-            priority
-          />
+          {blog.pic ? (
+            <Image
+              src={blog.pic}
+              alt={blog.title}
+              fill
+              className="object-cover"
+              priority
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+              <span className="text-6xl opacity-20">📝</span>
+            </div>
+          )}
         </div>
 
         {/* Content */}
@@ -239,12 +245,18 @@ export default async function BlogDetailPage(
                 <Link key={related.id} href={`/blogPost/${related.id}`} className="group">
                   <Card className="overflow-hidden border-border/60 hover:border-primary/30 hover:shadow-md transition-all duration-200 h-full">
                     <div className="relative aspect-[16/9] overflow-hidden">
-                      <Image
-                        src={related.pic}
-                        alt={related.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      {related.pic ? (
+                        <Image
+                          src={related.pic}
+                          alt={related.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                          <span className="text-3xl opacity-20">📝</span>
+                        </div>
+                      )}
                     </div>
                     <CardContent className="p-4">
                       <p className="text-xs text-muted-foreground mb-1.5">
